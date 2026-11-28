@@ -26,6 +26,21 @@ public class GlobalExceptionHandler {
         return respond(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
+    @ExceptionHandler(ProfileNotFoundException.class)
+    public ResponseEntity<ErrorResponse> profileNotFound(ProfileNotFoundException ex) {
+        return respond(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(ProfileAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> profileAlreadyExists(ProfileAlreadyExistsException ex) {
+        return respond(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(DuplicateDocumentException.class)
+    public ResponseEntity<ErrorResponse> duplicateDocument(DuplicateDocumentException ex) {
+        return respond(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ErrorResponse> invalidCredentials(AuthenticationException ex) {
         return respond(HttpStatus.UNAUTHORIZED, "Correo o contraseña inválidos");
