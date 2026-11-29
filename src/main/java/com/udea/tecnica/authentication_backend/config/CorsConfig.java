@@ -24,7 +24,8 @@ public class CorsConfig {
                 .toList());
         configuration.setAllowCredentials(true);
         configuration.setAllowedMethods(Arrays.asList(
-                HttpMethod.GET.name(), HttpMethod.POST.name(), HttpMethod.OPTIONS.name()));
+                HttpMethod.GET.name(), HttpMethod.POST.name(), HttpMethod.PUT.name(),
+                HttpMethod.OPTIONS.name()));
         configuration.setAllowedHeaders(Arrays.asList(
                 HttpHeaders.CONTENT_TYPE));
         configuration.setMaxAge(3600L);
