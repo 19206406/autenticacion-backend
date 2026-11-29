@@ -11,7 +11,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.udea.tecnica.authentication_backend.dto.UserProfileRequest;
 import com.udea.tecnica.authentication_backend.dto.UserProfileResponse;
-import com.udea.tecnica.authentication_backend.service.IUserProfileService;
+import com.udea.tecnica.authentication_backend.interfaces.IUserProfileService;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

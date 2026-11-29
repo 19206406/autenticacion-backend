@@ -4,7 +4,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import com.udea.tecnica.authentication_backend.dto.UserResponse;
 import com.udea.tecnica.authentication_backend.exception.UserNotFoundException;
-import com.udea.tecnica.authentication_backend.repository.IUserRepository;
+import com.udea.tecnica.authentication_backend.interfaces.IUserRepository;
+import com.udea.tecnica.authentication_backend.interfaces.IUserService;
 
 @Service
 public class UserService implements IUserService {

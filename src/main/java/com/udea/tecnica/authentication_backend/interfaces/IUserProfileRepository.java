@@ -1,4 +1,4 @@
-package com.udea.tecnica.authentication_backend.repository;
+package com.udea.tecnica.authentication_backend.interfaces;
 
 import java.util.Optional;
 import com.udea.tecnica.authentication_backend.model.UserProfile;

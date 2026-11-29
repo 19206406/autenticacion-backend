@@ -10,7 +10,8 @@ import com.udea.tecnica.authentication_backend.dto.AuthResponse;
 import com.udea.tecnica.authentication_backend.dto.LoginRequest;
 import com.udea.tecnica.authentication_backend.dto.RegisterRequest;
 import com.udea.tecnica.authentication_backend.dto.UserResponse;
-import com.udea.tecnica.authentication_backend.service.IAuthenticationService;
+import com.udea.tecnica.authentication_backend.interfaces.IAuthenticationService;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;

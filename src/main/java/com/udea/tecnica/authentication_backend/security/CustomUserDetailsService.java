@@ -5,7 +5,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-import com.udea.tecnica.authentication_backend.repository.IUserRepository;
+
+import com.udea.tecnica.authentication_backend.interfaces.IUserRepository;
 import com.udea.tecnica.authentication_backend.util.EmailNormalizer;
 
 @Service

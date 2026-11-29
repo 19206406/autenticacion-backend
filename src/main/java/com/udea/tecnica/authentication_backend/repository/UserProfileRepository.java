@@ -2,6 +2,8 @@ package com.udea.tecnica.authentication_backend.repository;
 
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
+
+import com.udea.tecnica.authentication_backend.interfaces.IUserProfileRepository;
 import com.udea.tecnica.authentication_backend.model.UserProfile;
 import com.udea.tecnica.authentication_backend.repository.jpa.UserProfileJpaRepository;
 

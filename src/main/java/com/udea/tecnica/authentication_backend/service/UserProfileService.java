@@ -8,10 +8,11 @@ import com.udea.tecnica.authentication_backend.exception.DuplicateDocumentExcept
 import com.udea.tecnica.authentication_backend.exception.ProfileAlreadyExistsException;
 import com.udea.tecnica.authentication_backend.exception.ProfileNotFoundException;
 import com.udea.tecnica.authentication_backend.exception.UserNotFoundException;
+import com.udea.tecnica.authentication_backend.interfaces.IUserProfileRepository;
+import com.udea.tecnica.authentication_backend.interfaces.IUserProfileService;
+import com.udea.tecnica.authentication_backend.interfaces.IUserRepository;
 import com.udea.tecnica.authentication_backend.model.User;
 import com.udea.tecnica.authentication_backend.model.UserProfile;
-import com.udea.tecnica.authentication_backend.repository.IUserProfileRepository;
-import com.udea.tecnica.authentication_backend.repository.IUserRepository;
 
 @Service
 public class UserProfileService implements IUserProfileService {

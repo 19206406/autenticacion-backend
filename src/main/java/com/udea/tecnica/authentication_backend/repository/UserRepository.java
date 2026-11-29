@@ -5,14 +5,16 @@ import java.util.Optional;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
+
+import com.udea.tecnica.authentication_backend.interfaces.IUserJpaRepository;
+import com.udea.tecnica.authentication_backend.interfaces.IUserRepository;
 import com.udea.tecnica.authentication_backend.model.User;
-import com.udea.tecnica.authentication_backend.repository.jpa.UserJpaRepository;
 
 @Repository
 public class UserRepository implements IUserRepository {
-    private final UserJpaRepository jpaRepository;
+    private final IUserJpaRepository jpaRepository;
 
-    public UserRepository(UserJpaRepository jpaRepository) {
+    public UserRepository(IUserJpaRepository jpaRepository) {
         this.jpaRepository = jpaRepository;
     }
 

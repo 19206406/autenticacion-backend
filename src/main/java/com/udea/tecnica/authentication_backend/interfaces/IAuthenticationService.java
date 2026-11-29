@@ -1,4 +1,4 @@
-package com.udea.tecnica.authentication_backend.service;
+package com.udea.tecnica.authentication_backend.interfaces;
 
 import com.udea.tecnica.authentication_backend.dto.LoginRequest;
 import com.udea.tecnica.authentication_backend.dto.RegisterRequest;
