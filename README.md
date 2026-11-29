@@ -1,6 +1,6 @@
 # Autenticación – Backend
 
-API REST para **registro, inicio y cierre de sesión de usuarios**, construida con Spring Boot y PostgreSQL. La autenticación se basa en **sesiones del servidor** (cookie `JSESSIONID`), no en tokens.
+API REST para **registro, inicio y cierre de sesión de usuarios** y para la **gestión de su perfil** (relación uno a uno con el usuario), construida con Spring Boot y PostgreSQL. La autenticación se basa en **sesiones del servidor** (cookie `JSESSIONID`), no en tokens.
 
 Proyecto académico de la asignatura **Técnicas de Programación y Laboratorio** – Universidad de Antioquia.
 
@@ -10,13 +10,14 @@ Proyecto académico de la asignatura **Técnicas de Programación y Laboratorio*
 
 - Sebastian Urrego Graciano
 - Juan David Ortiz Diaz
-- Olger Rafael Mercado
-- Juan Esteban Ballesteros
+- Olger Rafael Mercado Álvarez Mercado
+- Juan Esteban Ballesteros Sanchez
 
 ---
 
 ## Tabla de contenido
 
+- [Integrantes](#integrantes)
 - [Tecnologías](#tecnologías)
 - [Funcionalidades](#funcionalidades)
 - [Arquitectura](#arquitectura)
@@ -28,7 +29,6 @@ Proyecto académico de la asignatura **Técnicas de Programación y Laboratorio*
 - [Base de datos](#base-de-datos)
 - [Seguridad](#seguridad)
 - [Solución de problemas](#solución-de-problemas)
-- [Autor](#autor)
 
 ---
 
@@ -54,6 +54,12 @@ Proyecto académico de la asignatura **Técnicas de Programación y Laboratorio*
 - **Inicio de sesión** con correo y contraseña, que crea una sesión HTTP en el servidor.
 - **Cierre de sesión**, que invalida la sesión y elimina la cookie.
 - **Consulta de usuarios** (solo con sesión activa).
+- **Perfil de usuario** (solo con sesión activa). Cada usuario puede tener **un único perfil** (relación uno a uno), que se puede **crear, actualizar y consultar**. Todos los campos son obligatorios:
+  - Tipo de documento: `CC`, `TI`, `CE` o `PASAPORTE`.
+  - Número de documento **único** (máximo 30 caracteres).
+  - Dirección (máximo 255 caracteres) y ciudad (máximo 100 caracteres).
+  - Teléfono de **7 a 15 dígitos**.
+  - Fecha de nacimiento, que debe ser una **fecha pasada**.
 - **Errores en JSON con formato uniforme**, gestionados por un manejador global de excepciones.
 - **Creación automática de la base de datos** si todavía no existe en PostgreSQL.
 
@@ -62,9 +68,11 @@ Proyecto académico de la asignatura **Técnicas de Programación y Laboratorio*
 El proyecto sigue una arquitectura en capas y cada capa depende de **interfaces**, no de implementaciones concretas:
 
 ```
-Controller  →  Service (IAuthenticationService / IUserService)
-                  →  Repository (IUserRepository)  →  Spring Data JPA  →  PostgreSQL
+Controller  →  Service (IAuthenticationService / IUserService / IUserProfileService)
+                  →  Repository (IUserRepository / IUserProfileRepository)  →  Spring Data JPA  →  PostgreSQL
 ```
+
+Todas las interfaces están en el paquete `interfaces/`, separadas de sus implementaciones.
 
 ### Estructura de carpetas
 
@@ -76,18 +84,21 @@ src/main/java/com/udea/tecnica/authentication_backend
 │   ├── OpenApiConfig.java                  # Metadatos de Swagger
 │   ├── SecurityConfig.java                 # Reglas de acceso, sesión, logout, BCrypt
 │   └── database/                           # Creación automática de la BD en PostgreSQL
-├── controller/                             # Endpoints REST (/api/auth, /api/users)
-├── dto/                                    # Objetos de petición y respuesta (records)
+├── controller/                             # Endpoints REST (/api/auth, /api/users, /api/users/{userId}/profile)
+├── dto/                                    # Objetos de petición y respuesta (records), incluidos los del perfil
 ├── exception/                              # Excepciones propias + GlobalExceptionHandler
-├── model/                                  # Entidad JPA User
-├── repository/                             # IUserRepository, su implementación y el repositorio JPA
+├── interfaces/                             # Contratos de servicios y repositorios (IUserService, IUserProfileRepository, ...)
+├── model/                                  # Entidades JPA User y UserProfile, y el enum DocumentType
+├── repository/                             # Implementaciones de los repositorios y repositorio JPA del perfil (jpa/)
 ├── security/                               # CustomUserDetailsService (carga usuarios para Spring Security)
-├── service/                                # Lógica de negocio (registro, login, consultas)
+├── service/                                # Lógica de negocio (registro, login, consultas y perfil)
 └── util/                                   # EmailNormalizer
 
 src/main/resources
 ├── application.properties                  # Configuración
-└── db/migration/                           # Scripts de Flyway (V1__create_users_table.sql)
+└── db/migration/                           # Scripts de Flyway
+    ├── V1__create_users_table.sql
+    └── V2__create_user_profiles_table.sql
 ```
 
 ## Requisitos previos
@@ -162,6 +173,9 @@ Con la aplicación en ejecución:
 | `POST` | `/api/auth/logout`   | No                | Cierra la sesión y borra la cookie     | `204`               |
 | `GET`  | `/api/users`         | **Sí**            | Lista todos los usuarios               | `200`, `401`        |
 | `GET`  | `/api/users/{id}`    | **Sí**            | Obtiene un usuario por id              | `200`, `401`, `404` |
+| `POST` | `/api/users/{userId}/profile` | **Sí**   | Crea el perfil del usuario             | `201`, `400`, `401`, `404`, `409` |
+| `PUT`  | `/api/users/{userId}/profile` | **Sí**   | Reemplaza todos los datos del perfil   | `200`, `400`, `401`, `404`, `409` |
+| `GET`  | `/api/users/{userId}/profile` | **Sí**   | Obtiene el perfil del usuario          | `200`, `401`, `404` |
 
 ### Registro
 
@@ -202,6 +216,45 @@ Respuesta `200 OK` (incluye el encabezado `Set-Cookie: JSESSIONID=...`):
 }
 ```
 
+### Perfil de usuario
+
+`POST /api/users/{userId}/profile` (crear) y `PUT /api/users/{userId}/profile` (actualizar) reciben el mismo cuerpo. En el `PUT` se envían **todos** los campos:
+
+```json
+{
+  "documentType": "CC",
+  "documentNumber": "1020304050",
+  "address": "Calle 10 # 20-30",
+  "city": "Medellín",
+  "phone": "3001234567",
+  "birthDate": "2000-05-15"
+}
+```
+
+Respuesta `201 Created` (crear), `200 OK` (actualizar) o `200 OK` (`GET /api/users/{userId}/profile`):
+
+```json
+{
+  "id": 1,
+  "userId": 1,
+  "documentType": "CC",
+  "documentNumber": "1020304050",
+  "address": "Calle 10 # 20-30",
+  "city": "Medellín",
+  "phone": "3001234567",
+  "birthDate": "2000-05-15"
+}
+```
+
+Errores propios del perfil:
+
+| Código | Mensaje                                     | Cuándo ocurre                                     |
+| ------ | ------------------------------------------- | ------------------------------------------------- |
+| `404`  | `Usuario no encontrado`                     | El `userId` no existe.                            |
+| `404`  | `Perfil no encontrado`                      | El usuario existe pero todavía no tiene perfil.   |
+| `409`  | `El usuario ya tiene un perfil`             | Se intenta crear un segundo perfil (`POST`).      |
+| `409`  | `El número de documento ya está registrado` | Otro usuario ya tiene ese número de documento.    |
+
 ### Formato de error
 
 Todos los errores tienen la misma estructura:
@@ -230,6 +283,19 @@ curl -c cookies.txt -X POST http://localhost:8080/api/auth/login \
 # Consultar usuarios con la sesión
 curl -b cookies.txt http://localhost:8080/api/users
 
+# Crear el perfil del usuario 1
+curl -b cookies.txt -X POST http://localhost:8080/api/users/1/profile \
+  -H "Content-Type: application/json" \
+  -d '{"documentType":"CC","documentNumber":"1020304050","address":"Calle 10 # 20-30","city":"Medellín","phone":"3001234567","birthDate":"2000-05-15"}'
+
+# Actualizar el perfil del usuario 1
+curl -b cookies.txt -X PUT http://localhost:8080/api/users/1/profile \
+  -H "Content-Type: application/json" \
+  -d '{"documentType":"CC","documentNumber":"1020304050","address":"Carrera 50 # 10-20","city":"Bogotá","phone":"3109876543","birthDate":"2000-05-15"}'
+
+# Consultar el perfil del usuario 1
+curl -b cookies.txt http://localhost:8080/api/users/1/profile
+
 # Cerrar sesión
 curl -b cookies.txt -X POST http://localhost:8080/api/auth/logout
 ```
@@ -248,7 +314,22 @@ Tabla `users`:
 | `password_hash` | `VARCHAR(255)`             | `NOT NULL` (hash BCrypt)                |
 | `created_at`    | `TIMESTAMP WITH TIME ZONE` | `NOT NULL`, por defecto la fecha actual |
 
-Si hace falta cambiar el esquema, crea un nuevo script `V2__descripcion.sql`. **No modifiques una migración que ya se aplicó.**
+Tabla `user_profiles` (relación **uno a uno** con `users`):
+
+| Columna           | Tipo           | Restricciones                                                  |
+| ----------------- | -------------- | -------------------------------------------------------------- |
+| `id`              | `BIGINT`       | PK, identidad                                                  |
+| `user_id`         | `BIGINT`       | `NOT NULL`, `UNIQUE`, FK a `users(id)` con `ON DELETE CASCADE` |
+| `document_type`   | `VARCHAR(20)`  | `NOT NULL` (`CC`, `TI`, `CE`, `PASAPORTE`)                     |
+| `document_number` | `VARCHAR(30)`  | `NOT NULL`, `UNIQUE`                                           |
+| `address`         | `VARCHAR(255)` | `NOT NULL`                                                     |
+| `city`            | `VARCHAR(100)` | `NOT NULL`                                                     |
+| `phone`           | `VARCHAR(15)`  | `NOT NULL`                                                     |
+| `birth_date`      | `DATE`         | `NOT NULL`                                                     |
+
+La restricción `UNIQUE` sobre `user_id` es la que garantiza que cada usuario tenga como máximo un perfil. En JPA la relación es unidireccional: `UserProfile` tiene un `@OneToOne` hacia `User`, y `User` no conoce su perfil.
+
+Si hace falta cambiar el esquema, crea un nuevo script `V3__descripcion.sql`. **No modifiques una migración que ya se aplicó.**
 
 ## Seguridad
 
@@ -268,7 +349,3 @@ Si hace falta cambiar el esquema, crea un nuevo script `V2__descripcion.sql`. **
 | Error de validación de esquema de Hibernate | La BD tiene tablas que no coinciden con las migraciones. Usa una BD limpia o agrega una migración.                    |
 | El navegador bloquea la petición por CORS   | El origen del frontend no está en `app.cors.allowed-origins`.                                                         |
 | `Port 8080 was already in use`              | Otro proceso usa el puerto. Ciérralo o usa `--server.port=8081`. Si cambias el puerto, actualiza también el frontend. |
-
-## Autor
-
-**Sebastian Urrego Graciano** – Técnicas de Programación y Laboratorio, Universidad de Antioquia.
